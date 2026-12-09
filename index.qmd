@@ -1,0 +1,5 @@
+# Course Goals for STAT 302 {.unnumbered}
+
+STAT 302 is an introduction to .... By the end of the course, you will:
+
+- Understand 
