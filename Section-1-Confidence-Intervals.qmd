@@ -1,0 +1,580 @@
+# Interval Estimation 
+
+::: callout-tip
+# Definition: Statistical inference
+
+**Statistical Inference** refers generally to the methods by which one makes inferences or generalizations about a population and its parameters based on statistics calculated from sample data. These methods can be classified broadly into three forms:
+
+- **Point estimation** is the process by which an estimator of an unknown parameter, or function of parameters, is chosen and evaluated.
+
+- **Interval estimation** is the process by which an observed value of a statistic and the statistic's probability distribution are used to create a range of plausible values of an unknown parameter, or function of parameters.
+
+- **Hypothesis testing** is the process by which an observed value of a statistic and the statistic's probability distribution are used to evaluate the plausibility of a statement made about the unknown value of a parameter.
+:::
+
+We've already talked about point estimation, but recall that a point estimate merely gives us the "best guess" of the value of the parameter. Along with that estimate, we want to have some understanding of how close we can expect our estimate to be to the true value. We get some of this information from the variance/MSE of the estimator, but that's not the whole picture. **Interval estimates** give us a range of plausible values for the unknown parameter. As a bonus, interval estimates allow us to state the probability that such an interval will contain the true parameter value, and to adjust the interval to achieve some specified probability level. As a result, a measure of the accuracy of the estimate is incorporated automatically into the interval estimate.
+
+\newpage
+
+## Definitions and Notation
+
+::: callout-tip
+# Definition: Interval Estimator
+
+An **interval estimator** of a real-valued parameter $\theta$ is given by a pair of statistics, $L(\mathbf{X})=L(X_1,\dots, X_n)$ and $U(\mathbf{X})=U(X_1,\dots,X_n)$, which have the property
+
+\
+\
+
+for all $\theta \in \Theta$. The interval estimator is the random interval $[L(\mathbf{X}),U(\mathbf{X})]$.
+
+Two notes:
+
+- Constants are allowed. For example, $L(\mathbf{X}) = 0$
+
+- $\pm \infty$ are allowed
+:::
+
+Our goals with Interval Estimation are two-fold:
+
+1.  We want to assert that $L(\mathbf{X}) \leq \theta \leq U(\mathbf{X})$
+2.  We want to know how confident we are in that assertion
+
+The confidence in our assertion is given by the **coverage probability**.
+
+::: callout-tip
+# Definition: Coverage Probability
+
+The **coverage probability** of an interval estimator is
+
+\
+\
+\
+\
+\
+:::
+
+::: callout-tip
+# If you only remember one thing about interval estimators:
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+:::
+
+- (Point) estimators are compared on the basis of . . .
+
+\
+\
+\
+\
+
+- Hypothesis tests are compared on the basis of . . .
+
+\
+\
+\
+\
+
+- Interval estimators are compared on the basis of . . .
+
+\
+\
+\
+\
+
+**Example**: Let $X_1,\dots, X_n$ be iid Uniform$(0,\theta)$ random variables.
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+\newpage
+
+## Deriving Interval Estimators
+
+We'll consider a couple of ways to derive interval estimators: inverting tests and pivotal quantities. We'll also introduce the concept of Bayesian intervals.
+
+### Inverting Tests
+
+Suppose $X_1,\dots,X_n$ are iid with pdf $f(x;\theta)$. Start by considering the hypotheses H$_0: \theta = \theta_0$ versus the alternative(s) $$
+H_a: \left \{ \begin{array}{l} \theta \neq \theta_0 \\ \theta < \theta_0 \\ \theta > \theta_0 \end{array} \right ..
+$$ The hypotheses will be tested using a test with significance level $\alpha$. Let $\phi(\mathbf{X})$ be the critical function for this test.
+
+\
+
+::: callout-tip
+# Inverting a Test
+
+- The test $\phi(x_1,\dots,x_n)$ gives the rejection region for the test.
+
+- Define $A(\theta_0)$ to be the acceptance region for the test at $\theta_0$. That is, $A(\theta_0)=\{\mathbf{x}: \phi(\mathbf{x}=0)\}$.
+
+- $\theta_0$ is a plausible value of $\theta$ for a set of data $(x_1,\dots,x_n)$ if our test statistic falls in $A(\theta_0)$.
+
+- The confidence interval $C(X_1,\dots,X_n)$ is the set of $\theta_0$ where $(X_1,X_2,\dots,X_n)$ is in $A(\theta_0)$ and the coverage probability is $1-\alpha$.
+:::
+
+\
+
+The converse is also true:
+
+\
+\
+\
+\
+
+\newpage
+
+**Example**: Let $X_1,\dots, X_n$ be iid N$(\mu,\sigma^2)$ random variables, and we want to test H$_0: \mu = \mu_0$ versus H$_a: \mu > \mu_0$.
+
+\newpage
+
+**Example**: Let $X_1,\dots, X_n$ be iid random variables from the Uniform$(0,\theta)$ distribution. We want a (two-sided) confidence interval for $\theta$.
+
+Consider the LRT test for H$_0:\theta=\theta_0$ versus H$_a: \theta \neq \theta_0$:
+
+$$
+\phi(x_1,\dots,x_n)=\left \{ \begin{array}{ll} 1 & X_{(n)}<\theta_0 \alpha^{1/n} \hbox{ or } X_{(n)} > \theta_0 \\ 0 & \hbox{elsewhere} \end{array} \right.
+$$ \newpage
+
+**Example**: Let $X_1,\dots, X_n$ be iid random variables from the pdf $f(x;\theta) = \theta^2 x e^{-\theta x}$ for $0 < x < \infty$. We want a two-sided confidence interval for $\theta$.
+
+\newpage
+
+```{r}
+#| echo: false
+#| results: hide
+
+n=5
+xbar=0.65
+alpha=0.05
+chiL=qchisq(alpha/2,4*n)
+chiU=qchisq(1-alpha/2,4*n)
+L=chiL/(2*n*xbar)
+U=chiU/(2*n*xbar)
+print(paste("[",round(L,3),",",round(U,3),"]",sep=""))
+L=0
+U=0
+T= seq(0.001,10,by=0.00005)
+CF=-2*(2*n*log(xbar*T/2)+2*n-T*n*xbar)
+chi1a=qchisq(1-alpha,1)
+for(i in 2:length(T)){
+  if(CF[i-1]>= chi1a & CF[i]<=chi1a) L=(T[i]+T[i-1])/2
+  if(CF[i-1]<= chi1a & CF[i]>=chi1a) U=(T[i]+T[i-1])/2
+}
+
+print(paste("[",round(L,3),",",round(U,3),"]",sep=""))
+
+plot(T,CF,type="l",ylim=c(0,100),xlab=expression(theta),ylab=expression(-2*ln(lambda)))
+abline(h=chi1a,lty=3)
+lines(c(L,L),c(-10,chi1a),lty=2)
+lines(c(U,U),c(-10,chi1a),lty=2)
+mtext(round(L,2),1,at=L,cex=0.75)
+mtext(round(U,2),1,at=U,cex=0.75)
+mtext(round(chi1a,2),2,at=chi1a,cex=0.75)
+
+chiL=L*2*n*xbar
+chiU=U*2*n*xbar
+alphaL=pchisq(chiL,4*n)
+alphaU=alpha-alphaL
+L=qchisq(alphaL,4*n)/(2*n*xbar)
+U=qchisq(1-alphaU,4*n)/(2*n*xbar)
+
+print(paste("[",round(L,3),",",round(U,3),"]",sep=""))
+
+alphaU=1-pchisq(chiU,4*n)
+1-alphaL-alphaU
+```
+
+So, an approximate 95% confidence interval is (1.54, 5.4).
+
+### Pivots
+
+Let's think about this example a different way. Let $X_1,\dots, X_n$ be iid random variables from the pdf $f(x;\theta) = \theta^2 x e^{-\theta x}$ for $0 < x < \infty$. This distribution is a Gamma$(2,\frac{1}{\theta})$, and the complete sufficient statistic is $\sum_i X_i$.
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+\newpage
+
+We got this interval
+
+- without first finding a test
+
+- it's an **exact** interval, not large sample approximate.
+
+What we've just done is find a **pivot**.
+
+::: callout-tip
+# Definition: Pivot/Pivotal Quantity
+
+Suppose $X_1,\dots,X_n$ is a random sample with joint distribution $f(x_1,\dots,x_n;\theta)$, where $\theta$ is real valued.
+
+If the random variable $Y=Q(X_1,\dots,X_n,\theta)$ (a transformation that depends on $(X_1,\dots,X_n)$ and $\theta$) has a distribution that does not depend on $\theta$, then $Y$ is called a **pivot** or **pivotal quantity**.
+:::
+
+**Example**: Let $X_1,\dots, X_n$ be iid N$(\mu,\sigma^2)$ random variables, where $\sigma^2$ is known.
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+\newpage
+
+**Example**: Let $X_1,\dots, X_n$ be iid random variables from the Uniform$(0,\theta)$ distribution. We want a (two-sided) confidence interval for $\theta$.
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+\newpage
+
+Let's think about a different pivot for this example. Consider
+
+$$
+W = \frac{X_{(n)}^n}{\theta^n}
+$$
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+\newpage
+
+$W = \frac{X_{(n)}^n}{\theta^n}$ is a special function for $X_{(n)}$ for the Uniform(0,$\theta$). This isn't a coincidence!
+
+::: callout-tip
+# Theorem
+
+Suppose that $T=T(X_1,\dots,X_n)$ is a summary statistic calculated from $X_1,\dots,X_n$. Also assume that $T$ has a continuous distribution with CDF:
+
+$$
+F(t|\theta) = P_{\theta}(T \leq t)
+$$
+
+Then $Q(T,\theta)=F(T|\theta)$ is a pivot.
+:::
+
+Why does this work? **Probability Integral Transform** (see STAT 262 notes, page 96).
+
+\
+\
+
+**Example**: Let $X_1,\dots, X_n$ be iid Exponential$(\lambda)$ random variables. We want a 2-sided confidence interval for $\lambda$.
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+\newpage
+
+**Example**: Let $X_1,\dots, X_n$ be iid Normal$(\mu,\sigma^2)$ random variables. We want a 2-sided confidence interval for $\sigma^2$.
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+### Bayesian Intervals
+
+In Bayesian intervals, just like in Bayesian estimation, we take into account any prior knowledge that the experimenter has about about $\theta$. This knowledge is reflected in the specification of the prior distribution, $\pi(\theta)$.
+
+In this set-up, the claims of coverage probability are based on the posterior distribution (the conditional distribution of $\theta$ given the data), rather than on the distribution of $(X_1,\dots, X_n)$.
+
+As a reminder from earlier this semester:
+
+- let $\Theta$ be the parameter space, and let the observation random variables $(X_1,\dots,X_n)$ have pdf/pmf $f(x_1,\dots,x_n|\theta)$
+
+- assume we consider $\theta$ a random variable with distribution $\pi(\theta)$ (the prior distribution) on $\Theta$
+
+- $f(x_1,\dots,x_n|\theta)$ is the conditional pdf/pmf of $(X_1,\dots,X_n)$ given $\theta$
+
+- the joint distribution of $(X_1,\dots,X_n)$ and $\theta$ is $$
+  f(x_1,\dots,x_n,\theta) = \pi(\theta)f(x_1,\dots,x_n|\theta)
+  $$
+
+- the marginal distribution of $(X_1,\dots, X_n)$ is $$
+  m(x_1,\dots,x_n) = \int \pi(\theta)f(x_1,\dots,x_n|\theta) d\theta
+  $$
+
+- the conditional distribution of $\theta|x_1,\dots,x_n$ (the posterior distribution) is $$
+  \pi(\theta|x_1,\dots,x_n) = \frac{f(x_1,\dots,x_n|\theta)\pi(\theta)}{m(x_1,\dots,x_n)}
+  $$ Earlier this semester, we mentioned that a Bayesian point estimator could be some quantity from the posterior distribution, such as the posterior mean or posterior median. We can also use the posterior distribution to find Bayesian intervals.
+
+Given $\pi(\theta|x_1,\dots,x_n)$, we can find functions $L(X_1,\dots,X_n)$ and $U(X_1,\dots,X_n)$ such that $$
+P[L(X_1,\dots,X_n) < \theta < U(X_1,\dots,X_n)] \geq 1-\alpha
+$$ where $$
+P[L(X_1,\dots,X_n) < \theta < U(X_1,\dots,X_n)|\mathbf{X}=\mathbf{x}] = \int_L^U \pi(\theta|\mathbf{x})d\theta
+$$
+
+Unlike the "usual" (frequentist) confidence interval, the Bayesian set-up allows us to interpret the interval by saying that $\theta$ occurs in the interval with probability $1-\alpha$ (aka the interpretation every single STAT 218 students wants to use).
+
+To emphasize this distinction between Bayesian and classical analysis, Bayesian interval estimates are called **credible sets** rather than confidence sets.
+
+**Example**: Let $X_1,\dots, X_n$ be iid N$(\mu,1)$, and let the prior distribution for $\mu$ be N(0,1).
+
+We won't go through the details (it requires completing the square), but the posterior distribution is
+
+$$
+\pi(\theta|\mathbf{x}) = \frac{1}{\sqrt{2\pi (\frac{1}{n+1})}} \exp \left [ \frac{-(n+1)}{2} \left ( \mu - \frac{n\bar x}{n+1} \right)^2 \right ] \sim N \left( \frac{n\bar x}{n+1},\frac{1}{n+1}\right )
+$$ So, a $(1-\alpha)$ credible set for $\mu$ is $$
+\left (\frac{n\bar x}{n+1} - z_{\alpha/2}\frac{1}{\sqrt{n+1}}, \frac{n\bar x}{n+1} + z_{\alpha/2}\frac{1}{\sqrt{n+1}} \right )
+$$ **Example**: The Pew Research Center polled $n=1048$ US drivers and found that 398 reported that they "shouted, cursed, or made gestures to other drivers" in the in the last year. Let $Y$ represent the total number of drivers out of the 1048 that answered yes. Then, $Y|p \sim$ Binomial(1048,$p$).
+
+- Assume $p \sim$ Beta(4,4). Then the posterior $p|y \sim$ Beta($Y+4,n-Y+4$). We can find a credible set by pulling off quantiles from the beta distribution:
+
+```{r}
+y<-398
+n<-1048
+lower<-qbeta(0.025,shape1=y+4,shape2=n-y+4)
+lower
+upper<-qbeta(0.975,shape1=y+4,shape2=n-y+4)
+upper
+```
+
+- Assume $p \sim$ Uniform(0,1). Then the posterior $p|y \sim$ Beta($Y+1,n-Y+1$). We can again find a credible set by pulling off quantiles from the beta distribution:
+
+```{r}
+y<-398
+n<-1048
+lower<-qbeta(0.025,shape1=y+1,shape2=n-y+1)
+lower
+upper<-qbeta(0.975,shape1=y+1,shape2=n-y+1)
+upper
+```
+
+## Optimality Theory for Confidence Intervals
+
+Just like with tests and estimators, there are often several confidence intervals to choose from for a given problem. How do we know which is the best?
+
+In testing we had two quantities to consider when evaluating tests: size and power. They were at odds with each other: we want a small size and large power, but as size decreases power decreases and as power increases size increases.
+
+There are also two quantities of interest in interval estimation:
+
+\
+\
+\
+\
+\
+
+\newpage
+
+We'll first consider an optimization problem. Consider a unimodal pdf:
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+$f(x)$ is unimodal if $f(x)$ is non-decreasing for $x\leq x^*$ and non-increasing for $x \geq x^*$ ($x^*$ is the mode).
+
+If we assume $f(x)$ is unimodal, the optimization problem is to minimize $b-a$ subject to constraints $$
+\int_a^b f(x)dx = 1-\alpha
+$$ where $0<1-\alpha<1$.
+
+::: callout-tip
+# Theorem
+
+Let $f(x)$ be a unimodal pdf. If the interval $[a,b]$ satisfies:
+
+1.  $\int_a^b f(x)dx=1-\alpha$
+
+2.  $f(a)=f(b)>0$
+
+3.  $a\leq x^*\leq b$ where $x^*$ is the mode of $f(x)$
+
+then no other interval satisfiying (1) is shorter than $[a,b]$.
+:::
+
+\newpage
+
+**Example**: Let $X_1,\dots, X_n$ be iid N$(\mu,\sigma^2)$ with $\sigma^2$ known.
+
+We know $Z=\frac{\bar X - \mu}{\sigma/\sqrt{n}}$ is a pivot. Suppose $a,b$ satisfy $P(a \leq Z \leq b)=1-\alpha$.
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+**Example**: Let $X_1,\dots, X_n$ be iid N$(\mu,\sigma^2)$. What's different?
+
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+\
+
+\newpage
+
+We have a nice optimality theory for hypothesis tests, and it should not be a surprise that the theory carries over to confidence intervals.
+
+We need some new method for verifying optimality besides size (length). This is because optimality theory for tests is centered around the idea of uniformly most powerful (UMP) tests. However, UMP tests are usually only for one-sided alternative hypotheses. One-sided tests "invert" to one-sided confidence intervals. The length of one-sided confidence intervals is usually $+\infty$. Rather than basing optimality on the size of the set, we'll use the probability of the set covering false values.
+
+Recall the coverage probability is $P(L(X_1,\dots,X_n) \leq \theta \leq U(X_1,\dots,X_n)) (\geq 1-\alpha)$.
+
+::: callout-tip
+# Definition: Probability of False Coverage
+
+The **probability of false coverage** is
+
+- $P(L(X_1,\dots,X_n) \leq \theta' \leq U(X_1,\dots,X_n))$ for $\theta' \neq \theta$ (two-sided)
+
+- $P(L(X_1,\dots,X_n) \leq \theta')$ for $\theta' < \theta$ (one-sided lower)
+
+- $P(\theta' \leq U(X_1,\dots,X_n))$ for $\theta' > \theta$ (one-sided upper)
+:::
+
+That is, the probability of false coverage is the probability of covering $\theta'$ when $\theta$ is the true parameter. It indirectly measures the size of a confidence set. Smaller sets cover "fewer" values, and hence are less likely to cover false values. A $1-\alpha$ confidence interval with minimum probability of false coverage is called a **Uniformly Most Accurate** (UMA) $1-\alpha$ confidence interval.
+
+How can we get UMA intervals? By inverting UMP tests.
+
+::: callout-tip
+# Theorem
+
+Let $(X_1,\dots,X_n) \sim f(x_1,\dots,x_n|\theta)$ where $\theta$ is a real-valued parameter. Suppose that a UMP test of H$_0: \theta=\theta_0$ versus H$_a: \theta > \theta_0$ exists, and let $\phi$ denote its critical function. Write $$
+\phi(X_1,\dots,X_n) = \left \{ \begin{array}{ll} 1 & (X_1,\dots,X_n) \notin A^*(\theta_0) \\ 0 & (X_1,\dots,X_n) \in A^*(\theta_0) \end{array} \right .
+$$ Let $C^*(X_1,\dots,X_n)$ be the $1-\alpha$ confidence region obtained by inverting the UMP acceptance region. Then for any other $1-\alpha$ confidence region $C(X_1,\dots,X_n)$ $$
+P(\theta' \in C^*(X_1,\dots,X_n)) \leq P(\theta' \in C(X_1,\dots,X_n))
+$$ for all $\theta' < \theta$. That is, inverting a UMP test yields a UMA confidence interval.
+:::
+
+\newpage
+
+When we talked about optimality for hypothesis tests, we introduced the concept of an unbiased test. A test $\phi$ is unbiased if $$
+\max_{\theta \in \Theta_0} P(\phi=1) \leq \min_{\theta \in \Theta_a}P(\phi=1)
+$$ That is, the probability of rejecting over the null space is always smaller than the probability of rejecting in the alternative space.
+
+We see a similar concept for confidence intervals.
+
+::: callout-tip
+# Definition: Unbiased Confidence Interval
+
+A $1-\alpha$ confidence interval is unbiased if $$
+P_{\theta}(\theta' \in C(X_1,\dots,X_n)) \leq 1-\alpha \leq P(\theta \in C(X_1,\dots,X_n))
+$$ for all $\theta' \neq \theta$.
+:::
+
+That is, the probability of false covereage is never more than the minimum probability of true coverage. It turns out that UMP unbiased tests invert to UMA unbiased confidence regions.
+
+**Example**: Let $X_1,\dots,X_n$ be iid N$(\mu,\sigma^2)$ with $\sigma^2$ known.
+
+We've already shown that $$
+\phi(X_1,\dots,X_n) = \left \{ \begin{array}{ll} 1 & \bar X > \mu_0 + z_{\alpha}\frac{\sigma}{n} \\ 0 & \hbox{elsewhere} \end{array} \right .
+$$ is UMP for H$_0: \mu \leq \mu_0$ versus H$_a: \mu > \mu_0$.
+
+\
+\
+\
+\
+\
+\
+\
+

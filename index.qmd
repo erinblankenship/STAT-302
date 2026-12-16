@@ -1,5 +1,23 @@
 # Course Goals for STAT 302 {.unnumbered}
 
-STAT 302 is an introduction to .... By the end of the course, you will:
+STAT 302 is an introduction to the general linear model and its special cases, the linear mixed model, and the generalized linear model. By the end of the course, you will:
 
-- Understand 
+- Understand the theoretical foundations of the general linear model, and how regression and ANOVA are special cases of the general linear model
+
+- Be able to fit and interpret multiple linear regression models
+
+- Be able to fit and interpret analysis of variance models
+
+- Be able to fit and interpret linear mixed models, accounting for multiple sources of error
+
+- Understand the generalized linear model, and how it used for binomial and count data
+
+  ```{r}
+  #| eval: true
+  #| include: false
+
+  quarto::quarto_render(input="syllabus spring 2027.qmd")
+  file.copy("syllabus spring 2027.html","docs/")
+  file.copy("syllabus-spring-2027.pdf","docs/")
+  file.copy("syllabus spring 2027_files","docs/",recursive=TRUE)
+  ```

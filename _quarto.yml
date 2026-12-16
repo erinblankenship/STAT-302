@@ -10,7 +10,7 @@ book:
   
   chapters:
     - index.qmd
-    - Section-1-Background-Theory.qmd
+    - Section-1-Confidence-Intervals.qmd
     
   
 
